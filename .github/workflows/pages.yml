@@ -8,20 +8,8 @@ permissions:
 jobs:
   prepare:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Import the verified build once
-        if: ${{ hashFiles('dist/index.html') == '' }}
-        run: |
-          python release/import_build.py
-          node --check dist/main.js
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f dist
-          git commit -m "Store the self-contained browser build with corrected High graphics"
-          git push origin HEAD:main
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
