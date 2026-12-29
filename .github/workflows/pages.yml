@@ -7,30 +7,9 @@ permissions:
   contents: read
 jobs:
   prepare:
-    permissions:
-      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Keep active matches intact when signalling reconnects
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          file=Path('dist/main.js')
-          src=file.read_text()
-          old='this.p.on("open",()=>{t?(this.ready=!0,n.open?.()):this.dial(W7+e)})'
-          new='this.p.on("open",()=>{if(this.dead||this.ready)return;t?(this.ready=!0,n.open?.()):this.dial(W7+e)})'
-          if old in src:
-              assert src.count(old)==1
-              file.write_text(src.replace(old,new))
-          PY
-          node --check dist/main.js
-          if ! git diff --quiet -- dist/main.js; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Do not reopen the lobby on PeerJS signalling reconnection" dist/main.js
-            git push origin HEAD:main
-          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
